@@ -19,7 +19,11 @@ The workflow validates the invoice number and follows the appropriate path depen
 
 ## Workflow Process
 
-![AI Invoice Processing System Workflow](workflow-screenshot.png)
+### Successful Invoice Processing
+![Successful Workflow](workflow-success.png)
+
+### Invoice Validation Failure
+![Failure Workflow](workflow-failure.png)
 
 1. Receive an invoice PDF through a webhook.
 2. Extract text from the PDF.
