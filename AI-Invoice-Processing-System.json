@@ -1,0 +1,368 @@
+{
+  "name": "AI Invoice Processing System",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "invoice-upload",
+        "options": {
+          "rawBody": true
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        -80
+      ],
+      "id": "73ac17bd-a913-460e-9b95-1205f286723e",
+      "name": "Webhook",
+      "webhookId": "7442c8db-e635-4041-b7e8-7d6a3fe345a2"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an invoice data extraction assistant.\n\nExtract the following information from the invoice text:\n\n- Vendor Name\n- Invoice Number\n- Invoice Date\n- Due Date\n- Subtotal\n- GST Amount\n- Total Amount\n- Currency\n\nReturn the result as valid JSON only.\n\nUse this exact structure:\n\n{\n  \"vendor_name\": \"\",\n  \"invoice_number\": \"\",\n  \"invoice_date\": \"\",\n  \"due_date\": \"\",\n  \"subtotal\": \"\",\n  \"gst_amount\": \"\",\n  \"total_amount\": \"\",\n  \"currency\": \"\"\n}\n\nIf any information is missing, return an empty string for that field.\nDo not guess or invent information.\n\nInvoice text:\n{{ $json.text }}\nIMPORTANT:\n- Extract information ONLY when it is explicitly present in the provided invoice text.\n- Never use information from previous invoices, examples, or memory.\n- If the invoice number is missing, return an empty string \"\" for invoice_number.\n- Do not invent or assume any values.\n- Return only valid JSON, without Markdown code fences.",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        448,
+        -80
+      ],
+      "id": "710d806a-5a87-464a-8dc3-8371dd17071e",
+      "name": "AI Invoice Data Extraction"
+    },
+    {
+      "parameters": {
+        "jsCode": "const text = $json.text.replace(/```json|```/g, \"\").trim();\n\nreturn [{ json: JSON.parse(text) }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        -80
+      ],
+      "id": "a3aa7d45-9444-4436-a855-ca7d4ad43efe",
+      "name": "Parse JSON"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "cc14523e-6374-4a8c-8d21-0f2fc31a4289",
+              "leftValue": "={{ $json.invoice_number }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1024,
+        -80
+      ],
+      "id": "78fa2727-ea4c-4824-964d-5ac20514ad7c",
+      "name": "Validate Invoice"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_SPREADSHEET_ID",
+          "mode": "list",
+          "cachedResultName": "AI Invoice Records",
+          "cachedResultUrl": "YOUR_GOOGLE_SHEETS_URL"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "YOUR_GOOGLE_SHEETS_URL"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Vendor Name": "={{ $json.vendor_name }}",
+            "Invoice Number": "={{ $json.invoice_number }}",
+            "Due Date": "={{ $json.due_date }}",
+            "Subtotal": "={{ $json.subtotal }}",
+            "GST Amount": "={{ $json.gst_amount }}",
+            "Total Amount": "={{ $json.total_amount }}",
+            "Currency": "={{ $json.currency }}",
+            "Invoice Date": "={{ $json.invoice_date }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Vendor Name",
+              "displayName": "Vendor Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Invoice Number",
+              "displayName": "Invoice Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Invoice Date",
+              "displayName": "Invoice Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Due Date",
+              "displayName": "Due Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Subtotal",
+              "displayName": "Subtotal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "GST Amount",
+              "displayName": "GST Amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Total Amount",
+              "displayName": "Total Amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Currency",
+              "displayName": "Currency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1248,
+        -256
+      ],
+      "id": "245b352c-e73c-43ef-a045-2a85eecfd8ae",
+      "name": "Save Invoice"
+    },
+    {
+      "parameters": {
+        "sendTo": "your-email@example.com",
+        "subject": "=Invoice Processed Successfully - {{ $json.invoice_number }}",
+        "message": "=<h2>Invoice Processed Successfully!</h2>  <p><b>Vendor:</b> {{ $json.vendor_name }}</p> <p><b>Invoice Number:</b> {{ $json.invoice_number }}</p> <p><b>Invoice Date:</b> {{ $json.invoice_date }}</p> <p><b>Total Amount:</b> {{ $json.currency }} {{ $json.total_amount }}</p>  <p>The invoice has been successfully extracted and saved to Google Sheets.</p>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1248,
+        -64
+      ],
+      "id": "a06a849b-7934-4c48-8232-5136412b10c6",
+      "name": "Send Confirmation",
+      "webhookId": "d6074803-bb70-4323-87bf-91f17a9e00f2"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        528,
+        160
+      ],
+      "id": "7cea5395-7a08-4e97-9aaf-6189d2f011c6",
+      "name": "Gemini Chat Model"
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        -80
+      ],
+      "id": "a3d05f86-a86b-4ee2-993d-582e36501608",
+      "name": "Extract Invoice text"
+    },
+    {
+      "parameters": {
+        "sendTo": "your-email@example.com",
+        "subject": "Invoice Processing Failed",
+        "message": "  <h2>Invoice Processing Failed</h2>  <p>The uploaded invoice could not be processed successfully.</p>  <p><b>Reason:</b> Invoice number is missing or could not be extracted.</p>  <p>Please check the invoice and upload it again.</p>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1248,
+        144
+      ],
+      "id": "c8df864c-f0bd-4887-8dc7-c53eaeb318a8",
+      "name": "Send Failure Notification",
+      "webhookId": "db9a5326-2fe5-443f-9af4-b46b43e6782c"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Extract Invoice text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Invoice Data Extraction": {
+      "main": [
+        [
+          {
+            "node": "Parse JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse JSON": {
+      "main": [
+        [
+          {
+            "node": "Validate Invoice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Invoice": {
+      "main": [
+        [
+          {
+            "node": "Send Confirmation",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Save Invoice",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Failure Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Confirmation": {
+      "main": [
+        []
+      ]
+    },
+    "Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Invoice Data Extraction",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Invoice text": {
+      "main": [
+        [
+          {
+            "node": "AI Invoice Data Extraction",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "b000fd68-f287-4b42-8486-6b9a89927f19",
+  "nodeGroups": [],
+  "id": "AAopP0D3Yz3E0Q0m",
+  "tags": []
+}
